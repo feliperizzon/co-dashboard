@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CO Studio · Horas & Custos</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:light;--bg:#F5F4F1;--s:#fff;--b:#E2E0DC;--t:#1A1917;--mu:#6B6A67;--acc:#C85F3A;--ok:#2E7D5A;--wa:#B08A20;--da:#C03030;--r:10px;--sh:0 1px 4px rgba(0,0,0,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t);font-size:14px;min-height:100vh}
+a{color:var(--acc)}
+/* SETUP */
+.setup-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.setup-card{background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.1);padding:36px 40px;max-width:480px;width:100%}
+.setup-logo{font-size:22px;font-weight:800;letter-spacing:.06em;margin-bottom:6px}
+.setup-logo span{color:#C85F3A}
+.setup-sub{color:var(--mu);font-size:13px;margin-bottom:28px}
+.setup-label{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.setup-input{width:100%;padding:10px 13px;border:1px solid var(--b);border-radius:8px;font-size:14px;background:var(--bg);margin-bottom:16px;font-family:monospace}
+.setup-input:focus{outline:2px solid #C85F3A;border-color:transparent}
+.setup-steps{background:#F9F8F6;border-radius:8px;padding:14px 16px;font-size:12px;color:var(--mu);line-height:1.7;margin-bottom:20px}
+.setup-steps strong{color:var(--t)}
+.setup-btn{width:100%;background:#C85F3A;color:#fff;border:none;border-radius:8px;padding:11px;font-size:15px;font-weight:700;cursor:pointer}
+.setup-btn:hover{opacity:.88}
+/* HEADER */
+.hd{background:var(--t);color:#fff;padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:16px;font-weight:800;letter-spacing:.06em}.logo span{color:#C85F3A}
+.hctrl{display:flex;align-items:center;gap:7px;margin-left:auto;flex-wrap:wrap}
+.dinput{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:5px 8px;border-radius:6px;font-size:12px}
+.dinput::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.7}
+.btn{padding:5px 13px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:opacity .15s}.btn:hover{opacity:.85}
+.bp{background:#C85F3A;color:#fff}.bs{background:rgba(255,255,255,.15);color:#fff}
+.lb{font-size:11px;color:rgba(255,255,255,.5);max-width:220px}
+/* LOG */
+.lg{background:#1A1917;color:#7ee787;font-family:monospace;font-size:11px;padding:8px 18px;max-height:130px;overflow-y:auto;display:none}
+.lg.on{display:block}.ln{margin:1px 0}.le{color:#f08080}.lw{color:#f0d080}
+/* TABS */
+.tabs{background:#fff;border-bottom:1px solid var(--b);padding:0 20px;display:flex;flex-wrap:wrap}
+.tab{padding:10px 15px;cursor:pointer;font-size:13px;font-weight:500;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.act{color:#C85F3A;border-bottom-color:#C85F3A}
+.tc{display:none}.tc.act{display:block}
+.page{padding:18px 20px;max-width:1380px}
+/* KPIs */
+.kr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px;margin-bottom:18px}
+.kpi{background:#fff;border-radius:var(--r);padding:15px 17px;box-shadow:var(--sh)}
+.kl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin-bottom:3px}
+.kv{font-size:21px;font-weight:700;line-height:1.1}.ks{font-size:11px;color:var(--mu);margin-top:2px}
+.pill{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;margin-top:3px}
+.pok{background:#D4F0E4;color:#2E7D5A}.pwa{background:#FDF3D0;color:#8a6a10}.pda{background:#FCE0E0;color:#C03030}
+/* CHARTS */
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:18px}
+.cfu{grid-column:1/-1}
+.cc{background:#fff;border-radius:var(--r);padding:17px;box-shadow:var(--sh)}
+.ct{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin-bottom:11px}
+.cw{position:relative;height:250px}.cwt{height:320px}
+/* TABLE */
+.pt{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:auto;margin-bottom:18px}
+.pt table{width:100%;border-collapse:collapse;min-width:680px}
+.pt th{background:#F9F8F6;padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);border-bottom:1px solid var(--b);white-space:nowrap}
+.pt td{padding:8px 12px;border-bottom:1px solid var(--b);font-size:13px;vertical-align:middle}
+.pt tr:last-child td{border-bottom:none}.pt tr:hover td{background:#FAFAF8}
+.pb{height:5px;background:var(--b);border-radius:3px;overflow:hidden;min-width:55px}
+.pf{height:100%;border-radius:3px}.fo{background:#2E7D5A}.fw{background:#B08A20}.fd{background:#C03030}
+.num{font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:600}
+.chips{display:flex;gap:3px;flex-wrap:wrap}
+/* RAW */
+.rw{width:100%;border-collapse:collapse;font-size:12px}
+.rw th{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;padding:6px 10px;text-align:left;background:#F9F8F6;border-bottom:1px solid var(--b);position:sticky;top:0}
+.rw td{padding:4px 10px;border-bottom:1px solid #f0efed}
+.rww{max-height:480px;overflow:auto;border-radius:var(--r);box-shadow:var(--sh);background:#fff;margin-bottom:18px}
+/* CONFIG */
+.cs{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:17px;margin-bottom:13px}
+.cst{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.pr{display:grid;grid-template-columns:1fr 110px 130px 130px 36px;gap:7px;align-items:end;padding:7px 0;border-bottom:1px solid var(--b)}
+.pr:last-child{border-bottom:none}
+.prh{display:grid;grid-template-columns:1fr 110px 130px 130px 36px;gap:7px;padding-bottom:5px;border-bottom:1px solid var(--b);margin-bottom:2px}
+.ph{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.tr2{display:grid;grid-template-columns:180px 130px 160px;gap:7px;align-items:center;padding:8px 0;border-bottom:1px solid var(--b)}
+.tr2:last-child{border-bottom:none}
+.fi{padding:6px 9px;border:1px solid var(--b);border-radius:6px;font-size:13px;background:var(--bg);width:100%}
+.fi:focus{outline:2px solid #C85F3A;border-color:transparent}
+.bitn{background:none;border:1px solid var(--b);border-radius:6px;padding:5px 9px;cursor:pointer;color:var(--mu);font-size:13px}
+.bitn:hover{background:var(--bg);color:var(--da)}
+.badd{background:var(--bg);border:1px dashed var(--b);color:var(--mu);border-radius:6px;padding:6px 13px;cursor:pointer;font-size:13px;margin-top:7px;display:block;text-align:left}
+.badd:hover{border-color:#C85F3A;color:#C85F3A}
+.al{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px}
+.ali{background:#EEF4FF;color:#1D4ED8;border:1px solid #BFDBFE}
+.alw{background:#FFFBEB;color:#92400E;border:1px solid #FCD34D}
+.ala{background:#F0FBF4;color:#1a6b3a;border:1px solid #86efac}
+/* per-person table */
+.pdt{width:100%;border-collapse:collapse;font-size:12px;margin-top:7px}
+.pdt th{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;padding:4px 8px;text-align:right;border-bottom:1px solid var(--b)}
+.pdt th:first-child{text-align:left}
+.pdt td{padding:4px 8px;text-align:right;border-bottom:1px solid #f0efed}
+.pdt td:first-child{text-align:left;font-weight:600}
+.pdt tfoot td{font-weight:700;background:#FAFAF8;border-top:1px solid var(--b)}
+@media(max-width:700px){.cg{grid-template-columns:1fr}.cfu{grid-column:1}.pr{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="setupScreen" class="setup-wrap" style="display:none">
+  <div class="setup-card">
+    <div class="setup-logo">CO<span>°</span> Studio</div>
+    <div class="setup-sub">Controle de Horas &amp; Custos · Configuração inicial</div>
+    <div class="setup-steps">
+      <strong>Como obter seu token do ClickUp:</strong><br>
+      1. No ClickUp, clique no seu avatar (canto inferior esquerdo)<br>
+      2. Vá em <strong>Configurações → Apps</strong><br>
+      3. Clique em <strong>Gerar</strong> na seção "API Token"<br>
+      4. Copie o token (começa com <code>pk_</code>) e cole abaixo
+    </div>
+    <div class="setup-label">Token pessoal do ClickUp</div>
+    <input id="tokenInput" class="setup-input" type="password" placeholder="pk_XXXXXXXXXXXXXXXXXX" autocomplete="off">
+    <button class="setup-btn" onclick="saveToken()">Salvar e abrir o dashboard</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <div class="hd">
+    <div class="logo">CO<span>°</span> Studio</div>
+    <div style="font-size:11px;color:rgba(255,255,255,.35)">Horas &amp; Custos</div>
+    <div class="hctrl">
+      <span style="font-size:11px;color:rgba(255,255,255,.45)">De</span>
+      <input type="date" id="ds" class="dinput" value="2026-01-01">
+      <span style="font-size:11px;color:rgba(255,255,255,.45)">Até</span>
+      <input type="date" id="de" class="dinput">
+      <button class="btn bp" id="btnLoad" onclick="loadData()">⟳ Atualizar</button>
+      <button class="btn bs" onclick="toggleLog()" style="font-size:11px">Log</button>
+      <button class="btn bs" onclick="sw('config')" style="font-size:11px">⚙</button>
+      <span class="lb" id="lb"></span>
+    </div>
+  </div>
+
+  <div id="logEl" class="lg"></div>
+
+  <div class="tabs">
+    <div class="tab act" onclick="sw('dash')">Dashboard</div>
+    <div class="tab" onclick="sw('pessoas')">Por Pessoa</div>
+    <div class="tab" onclick="sw('brutos')">Dados Brutos</div>
+    <div class="tab" onclick="sw('proj')">Projetos</div>
+    <div class="tab" onclick="sw('equipe')">Equipe</div>
+    <div class="tab" onclick="sw('config')">Config</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dash" class="tc act"><div class="page">
+    <div id="kr" class="kr"></div>
+    <div class="cg">
+      <div class="cc cfu"><div class="ct">Horas por Projeto — Real vs Orçado</div><div class="cw cwt"><canvas id="cHP"></canvas></div></div>
+      <div class="cc cfu"><div class="ct">Horas por Pessoa em cada Projeto (empilhado)</div><div class="cw cwt"><canvas id="cPP"></canvas></div></div>
+      <div class="cc"><div class="ct">Custo Financeiro — Real vs Orçado (R$)</div><div class="cw cwt"><canvas id="cCu"></canvas></div></div>
+      <div class="cc"><div class="ct">Distribuição de Horas por Pessoa</div><div class="cw cwt"><canvas id="cDi"></canvas></div></div>
+    </div>
+    <div class="pt"><table><thead><tr>
+      <th>Projeto</th><th>Real (h)</th><th>Orç. (h)</th><th>% h</th>
+      <th>Custo Real</th><th>Orç. (R$)</th><th>% custo</th><th>Equipe</th>
+    </tr></thead><tbody id="ptb"></tbody></table></div>
+  </div></div>
+
+  <!-- POR PESSOA -->
+  <div id="tab-pessoas" class="tc"><div class="page"><div id="pcards"></div></div></div>
+
+  <!-- DADOS BRUTOS -->
+  <div id="tab-brutos" class="tc"><div class="page">
+    <div class="cs">
+      <div class="cst">Entradas de Tempo do ClickUp</div>
+      <div id="rsum" class="al ali" style="display:none"></div>
+      <div class="rww"><table class="rw" id="rawT">
+        <thead><tr><th>Pessoa</th><th>Data</th><th>Duração</th><th>Tarefa</th><th>Projeto</th></tr></thead>
+        <tbody id="rawB"><tr><td colspan="5" style="text-align:center;color:var(--mu);padding:28px">Clique em ⟳ Atualizar para carregar.</td></tr></tbody>
+      </table></div>
+    </div>
+  </div></div>
+
+  <!-- PROJETOS CONFIG -->
+  <div id="tab-proj" class="tc"><div class="page">
+    <div class="cs">
+      <div class="cst">Projetos e Orçamentos <button class="btn bp" style="padding:5px 12px;font-size:12px" onclick="saveCfg()">Salvar</button></div>
+      <div class="al ali">Configure o nome, chave e orçamento de cada projeto.</div>
+      <div class="prh"><div class="ph">Nome</div><div class="ph">Chave</div><div class="ph">Horas Orç.</div><div class="ph">Custo Orç. (R$)</div><div></div></div>
+      <div id="prows"></div>
+      <button class="badd" onclick="addPRow()">+ Adicionar Projeto</button>
+    </div>
+  </div></div>
+
+  <!-- EQUIPE -->
+  <div id="tab-equipe" class="tc"><div class="page">
+    <div class="cs">
+      <div class="cst">Taxa Horária da Equipe <button class="btn bp" style="padding:5px 12px;font-size:12px" onclick="saveCfg()">Salvar</button></div>
+      <div class="al ali">Custo por hora (R$) de cada membro para cálculo financeiro.</div>
+      <div id="trows"></div>
+    </div>
+  </div></div>
+
+  <!-- CONFIG -->
+  <div id="tab-config" class="tc"><div class="page">
+    <div class="cs">
+      <div class="cst">Configurações de Acesso</div>
+      <div class="al alw">O token é salvo apenas neste navegador (localStorage). Nunca é enviado para servidores externos.</div>
+      <div style="margin-bottom:8px"><div class="setup-label" style="margin-bottom:4px">Token ClickUp</div>
+        <input id="tokenEdit" class="fi" type="password" style="max-width:380px;font-family:monospace" autocomplete="off">
+      </div>
+      <button class="btn bp" onclick="updateToken()" style="margin-right:8px">Atualizar Token</button>
+      <button class="btn bs" style="background:#f0f0f0;color:#666" onclick="clearAll()">Limpar Tudo</button>
+    </div>
+    <div class="cs">
+      <div class="cst">Como publicar no GitHub Pages</div>
+      <div style="line-height:1.8;font-size:13px;color:var(--mu)">
+        1. Crie um repositório no <a href="https://github.com/new" target="_blank">GitHub</a> (pode ser privado)<br>
+        2. Faça upload deste arquivo como <code>index.html</code><br>
+        3. Vá em <strong>Settings → Pages → Deploy from branch main</strong><br>
+        4. Após ~1 min, a URL será <code>https://SEU-USUARIO.github.io/REPO/</code><br>
+        5. No ClickUp: <strong>Dashboard → + Adicionar Widget → Embed → cole a URL</strong>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<script>
+// ────────────────────────────────────────────────────────
+// CONSTANTES
+// ────────────────────────────────────────────────────────
+const TEAM_ID = '3019282';
+const API     = 'https://api.clickup.com/api/v2';
+
+const MEMBERS = [
+  {id:'3034095', name:'Felipe Rizzon', color:'#4361EE'},
+  {id:'3036906', name:'Lucas Passold', color:'#7209B7'},
+  {id:'43054455',name:'Julia Borba',   color:'#F72585'},
+  {id:'49149731',name:'Duda Viviani',  color:'#FB8500'},
+  {id:'49167836',name:'Taíse Reis',    color:'#2A9D8F'},
+];
+
+// list_id → project_key
+const L2P = {
+  '901312714575':'viabilidade','901315036264':'viabilidade','901315621316':'viabilidade',
+  '901316455486':'viabilidade','901318810226':'viabilidade','901320896950':'viabilidade',
+  '901323967008':'viabilidade','901325641273':'viabilidade','901326739765':'viabilidade',
+  '901326805391':'viabilidade','901327250192':'viabilidade','901327399975':'viabilidade','901327399989':'viabilidade',
+  '7359966':'vidal-ramos','7359968':'vidal-ramos','7359967':'vidal-ramos','901317146888':'vidal-ramos',
+  '900701002548':'audaces','900701002543':'audaces','900701002542':'audaces','900701002538':'audaces',
+  '901301593234':'audaces','900701002540':'audaces','900701002547':'audaces','901315789647':'audaces','901322607658':'audaces',
+  '901002044817':'arena','901002044807':'arena','901002044804':'arena','901002044798':'arena',
+  '901301212607':'arena','901002044799':'arena','901321017765':'arena','901303058439':'arena','901002044812':'arena',
+  '901301923861':'sesi','901301923203':'sesi','901301923204':'sesi','901301923198':'sesi',
+  '901301923197':'sesi','901301933151':'sesi','901325713614':'sesi',
+  '901302794626':'fiesc','901302794624':'fiesc','901303357610':'fiesc','901303358752':'fiesc',
+  '901305518942':'fiesc','901315120151':'fiesc','901315969354':'fiesc',
+  '901304757967':'inpetu','901304757925':'inpetu','901304757918':'inpetu','901304757917':'inpetu',
+  '901323167229':'quiosque','901323156812':'quiosque','901323156820':'quiosque',
+  '901323156813':'quiosque','901323156832':'quiosque','901323156833':'quiosque',
+  '901326217350':'felisbino','901326217378':'felisbino','901326217373':'felisbino',
+  '901326217362':'felisbino','901326217353':'felisbino',
+  '901326924771':'praca-sonhos','901326918331':'praca-sonhos','901326918333':'praca-sonhos',
+  '901326918335':'praca-sonhos','901326918330':'praca-sonhos','901326918337':'praca-sonhos',
+  '901327328484':'for-you','901327328491':'for-you',
+  '192974593':'colegio-cat','192974908':'colegio-cat','192974912':'colegio-cat','192974916':'colegio-cat','192974920':'colegio-cat',
+  '900701279784':'dimas-sense','900701279786':'dimas-sense','900701279788':'dimas-sense','900701279795':'dimas-sense','900701279794':'dimas-sense',
+  '900702237541':'wert','900702237538':'wert','900702237542':'wert','900702237547':'wert','900702237553':'wert','900702237557':'wert',
+  '901300915079':'sicoob','901300915084':'sicoob','901300915091':'sicoob','901300915098':'sicoob','901303964628':'sicoob',
+  '901305965847':'unio-view','901305962580':'unio-view','901305962581':'unio-view','901305962579':'unio-view','901305962578':'unio-view',
+  '901307407958':'dimas-season-show','901307407779':'dimas-season-show','901307407773':'dimas-season-show',
+  '901307407753':'dimas-season-show','901307407754':'dimas-season-show','901320368215':'dimas-season-show',
+  '901319988233':'dverse','901319988238':'dverse','901319988203':'dverse','901320376637':'dverse','901319988202':'dverse',
+  '901320389603':'dpulse','901320389630':'dpulse','901320389611':'dpulse','901320389636':'dpulse','901320453636':'dpulse',
+  '901321017183':'dseason','901321017088':'dseason','901321017089':'dseason','901321017061':'dseason','901321018580':'dseason','901321017060':'dseason',
+  '901322784365':'parque-pericles','901322769920':'parque-pericles','901322769916':'parque-pericles','901322769904':'parque-pericles','901326315567':'parque-pericles',
+  '901326116070':'direcional','901326115628':'direcional','901326115622':'direcional','901326115596':'direcional','901326115738':'direcional','901326115595':'direcional',
+  '901327154652':'nube','901327154584':'nube','901327154575':'nube','901327154574':'nube','901327154573':'nube','901327154589':'nube',
+  '901327191605':'hsvp','901327168953':'hsvp','901327168948':'hsvp','901327168946':'hsvp','901327168945':'hsvp','901327168954':'hsvp',
+  '901327482168':'aria-sublime','901327482165':'aria-sublime','901327482164':'aria-sublime','901327482163':'aria-sublime','901327482166':'aria-sublime',
+  // ── Gestão interna (desmembrada) ──
+  '7333111':'reunioes',          // REUNIÕES SEMANAIS
+  '7329804':'ativ-pontuais',     // Atividades Pontuais
+  '25101358':'benches',          // Benches (pesquisa/autodesenv.)
+  '7332869':'ideias',            // IDEIAS PARA IMPLEMENTAR
+  '7331032':'orcamentos',        // ORÇAMENTOS (COarq)
+  // METAS CO STUDIO 2026/1
+  '901323925678':'metas',        // OKR'S CO STUDIO 2026/1
+  '901323925951':'metas',        // Lucas
+  '901323926000':'metas',        // Felipe
+  '901323926022':'metas',        // Julia
+  '901323926038':'metas',        // Duda
+  '901323926052':'metas',        // Taíse
+  // Pulsos
+  '901325960388':'pulsos',       // Pulsos
+};
+
+const DEF_PROJECTS = [
+  {key:'arena',name:'ARENA - Jurerê',budgetH:1200,budgetCost:180000},
+  {key:'sesi',name:'SESI - Escola',budgetH:800,budgetCost:120000},
+  {key:'fiesc',name:'FIESC - Sede',budgetH:600,budgetCost:90000},
+  {key:'audaces',name:'AUDACES - Rooftop',budgetH:500,budgetCost:75000},
+  {key:'inpetu',name:'INPETU - Hub',budgetH:400,budgetCost:60000},
+  {key:'quiosque',name:'QUIOSQUE - Praça XV',budgetH:300,budgetCost:45000},
+  {key:'felisbino',name:'FELISBINO',budgetH:250,budgetCost:37500},
+  {key:'praca-sonhos',name:'PRAÇA DOS SONHOS',budgetH:200,budgetCost:30000},
+  {key:'for-you',name:'FOR YOU - Fachada',budgetH:150,budgetCost:22500},
+  {key:'vidal-ramos',name:'Vidal Ramos',budgetH:400,budgetCost:60000},
+  {key:'viabilidade',name:'Viabilidade (Estudos)',budgetH:300,budgetCost:45000},
+  {key:'dverse',name:'D/VERSE',budgetH:200,budgetCost:30000},
+  {key:'dpulse',name:'D/PULSE',budgetH:180,budgetCost:27000},
+  {key:'dseason',name:'D/SEASON',budgetH:160,budgetCost:24000},
+  {key:'parque-pericles',name:'PARQUE Péricles',budgetH:200,budgetCost:30000},
+  {key:'direcional',name:'DIRECIONAL - São Miguel',budgetH:220,budgetCost:33000},
+  {key:'nube',name:'NUBE',budgetH:180,budgetCost:27000},
+  {key:'hsvp',name:'HSVP',budgetH:180,budgetCost:27000},
+  {key:'aria-sublime',name:'ARIA & SUBLIME',budgetH:150,budgetCost:22500},
+  {key:'dimas-sense',name:'DIMAS D/SENSE',budgetH:200,budgetCost:30000},
+  {key:'wert',name:'WERT',budgetH:180,budgetCost:27000},
+  {key:'sicoob',name:'SICOOB EXPOINTER',budgetH:150,budgetCost:22500},
+  {key:'unio-view',name:'UNIO VIEW',budgetH:150,budgetCost:22500},
+  {key:'dimas-season-show',name:'DIMAS D/SEASON Showroom',budgetH:160,budgetCost:24000},
+  {key:'colegio-cat',name:'COLÉGIO CATARINENSE',budgetH:120,budgetCost:18000},
+  // ── Gestão interna (desmembrada) ──
+  {key:'reunioes',     name:'Reuniões Semanais',          budgetH:0,budgetCost:0},
+  {key:'ativ-pontuais',name:'Atividades Pontuais',         budgetH:0,budgetCost:0},
+  {key:'metas',        name:'Metas & OKRs',                budgetH:0,budgetCost:0},
+  {key:'benches',      name:'Benches (P&D)',                budgetH:0,budgetCost:0},
+  {key:'pulsos',       name:'Pulsos',                      budgetH:0,budgetCost:0},
+  {key:'orcamentos',   name:'Orçamentos',                  budgetH:0,budgetCost:0},
+  {key:'ideias',       name:'Ideias para Implementar',     budgetH:0,budgetCost:0},
+];
+const DEF_RATES = {'3034095':100,'3036906':90,'43054455':80,'49149731':75,'49167836':85};
+
+// ────────────────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────────────────
+let cfg = (() => { try{const s=localStorage.getItem('co_cfg4');if(s)return JSON.parse(s);}catch(e){} return{projects:JSON.parse(JSON.stringify(DEF_PROJECTS)),rates:{...DEF_RATES}}; })();
+let rawRows = [];
+let charts  = {};
+
+// ────────────────────────────────────────────────────────
+// BOOT
+// ────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('de').value = new Date().toISOString().slice(0,10);
+  const tok = localStorage.getItem('co_tok');
+  if (!tok) {
+    document.getElementById('setupScreen').style.display = 'flex';
+  } else {
+    document.getElementById('tokenEdit').value = tok;
+    document.getElementById('app').style.display = 'block';
+    renderPRows(); renderTRows();
+    const cache = (() => { try{const s=localStorage.getItem('co_cache4');if(s)return JSON.parse(s);}catch(e){} return null; })();
+    if (cache) {
+      renderAll(cache);
+      try{rawRows=JSON.parse(localStorage.getItem('co_raw4')||'[]');renderRawTable();}catch(e){}
+      document.getElementById('lb').textContent = 'Cache: ' + new Date(cache.at).toLocaleString('pt-BR');
+    } else {
+      document.getElementById('kr').innerHTML = '<div class="al ali" style="grid-column:1/-1">Clique em <strong>⟳ Atualizar</strong> para buscar as horas do ClickUp.</div>';
+    }
+  }
+});
+
+function saveToken() {
+  const t = document.getElementById('tokenInput').value.trim();
+  if (!t) return alert('Informe o token.');
+  localStorage.setItem('co_tok', t);
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('tokenEdit').value = t;
+  renderPRows(); renderTRows();
+  document.getElementById('kr').innerHTML = '<div class="al ali" style="grid-column:1/-1">Token salvo! Clique em <strong>⟳ Atualizar</strong> para carregar.</div>';
+}
+function updateToken() {
+  const t = document.getElementById('tokenEdit').value.trim();
+  if (!t) return alert('Informe o token.');
+  localStorage.setItem('co_tok', t);
+  toast('Token atualizado!');
+}
+function clearAll() {
+  if (!confirm('Limpar token e dados salvos?')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+// ────────────────────────────────────────────────────────
+// API HELPER
+// ────────────────────────────────────────────────────────
+async function api(path, params={}) {
+  const tok = localStorage.getItem('co_tok');
+  const url = new URL(API + path);
+  Object.entries(params).forEach(([k,v]) => {
+    if (Array.isArray(v)) v.forEach(vi => url.searchParams.append(k+'[]', vi));
+    else url.searchParams.set(k, v);
+  });
+  const res = await fetch(url.toString(), { headers: { Authorization: tok } });
+  if (!res.ok) throw new Error(`API ${path} → ${res.status} ${res.statusText}`);
+  return res.json();
+}
+
+function dateToMs(d) { return new Date(d + 'T00:00:00-03:00').getTime(); }
+function endMs(d)     { return new Date(d + 'T23:59:59-03:00').getTime(); }
+
+// ────────────────────────────────────────────────────────
+// LOAD DATA
+// ────────────────────────────────────────────────────────
+async function loadData() {
+  const start = document.getElementById('ds').value;
+  const end   = document.getElementById('de').value;
+  const lb    = document.getElementById('lb');
+  const btn   = document.getElementById('btnLoad');
+  btn.disabled = true; btn.textContent = 'Carregando...';
+  document.getElementById('logEl').classList.add('on');
+  log(`=== ${start} → ${end} ===`);
+
+  try {
+    // ── 1. Horas por membro ─────────────────────────────
+    const allEntries = [];
+    for (const m of MEMBERS) {
+      lb.textContent = `Buscando ${m.name}...`;
+      try {
+        const r = await api(`/team/${TEAM_ID}/time_entries`, {
+          start_date: dateToMs(start), end_date: endMs(end), assignee: m.id
+        });
+        const ents = r.data || [];
+        log(`${m.name}: ${ents.length} entradas`);
+        allEntries.push(...ents);
+      } catch(e) { log(`ERRO ${m.name}: ${e.message}`, 'le'); }
+    }
+    log(`Total: ${allEntries.length} entradas`);
+
+    // ── 2. Mapa task → list via filter tasks ────────────
+    const t2list = {};
+    const spaces = ['3038071','48924108','3039572'];
+    for (const sid of spaces) {
+      let page = 0, hasMore = true;
+      while (hasMore) {
+        lb.textContent = `Mapeando projetos...`;
+        try {
+          const r = await api(`/team/${TEAM_ID}/task`, {
+            'space_ids': [sid], include_closed: true, subtasks: true,
+            order_by: 'created', page
+          });
+          const tasks = r.tasks || [];
+          log(`space ${sid} p${page}: ${tasks.length} tarefas`);
+          tasks.forEach(t => { if(t.id && t.list?.id) t2list[t.id] = t.list.id; });
+          hasMore = tasks.length === 100; page++;
+          if (page > 6) hasMore = false;
+        } catch(e) { log(`ERRO space ${sid} p${page}: ${e.message}`, 'le'); hasMore = false; }
+      }
+    }
+    log(`Mapa task→lista: ${Object.keys(t2list).length} entradas`);
+
+    // ── 3. Tarefas ainda sem lista → get_task individual ─
+    const unmapped = [...new Set(
+      allEntries.map(e => e.task?.id).filter(id => id && !t2list[id])
+    )];
+    log(`Tarefas sem lista: ${unmapped.length}`);
+    for (let i = 0; i < Math.min(unmapped.length, 80); i += 6) {
+      lb.textContent = `Resolvendo tarefas (${i}/${unmapped.length})...`;
+      await Promise.all(unmapped.slice(i, i+6).map(async tid => {
+        try {
+          const t = await api(`/task/${tid}`);
+          if (t.list?.id) t2list[tid] = t.list.id;
+        } catch(e) {}
+      }));
+    }
+
+    // ── 4. Agregar ──────────────────────────────────────
+    const data = {};
+    rawRows = [];
+    for (const e of allEntries) {
+      const uid  = String(e.user?.id ?? e.assignee?.id ?? '');
+      const tid  = e.task?.id;
+      const lid  = t2list[tid];
+      let pk     = lid ? L2P[lid] : null;
+      if (!pk) pk = kwMatch(e.task?.name || '');
+      if (!data[pk]) data[pk] = {};
+      if (!data[pk][uid]) data[pk][uid] = 0;
+      const ms = Number(e.duration) || 0;
+      data[pk][uid] += ms;
+      rawRows.push({uid, name: e.user?.username || uid, taskId: tid, taskName: e.task?.name||'?', projKey: pk, durationMs: ms, startTs: e.start});
+    }
+
+    // Contagem por projeto para log
+    const byP = {};
+    rawRows.forEach(r => byP[r.projKey] = (byP[r.projKey]||0)+1);
+    log('Projetos: ' + Object.entries(byP).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>`${k}:${v}`).join(' '));
+
+    const cache = {data, at: new Date().toISOString(), period:{start,end}};
+    localStorage.setItem('co_cache4', JSON.stringify(cache));
+    localStorage.setItem('co_raw4', JSON.stringify(rawRows.slice(0,600)));
+    renderAll(cache);
+    renderRawTable();
+    lb.textContent = 'Atualizado ' + new Date().toLocaleTimeString('pt-BR');
+    log('=== CONCLUÍDO ===');
+  } catch(err) {
+    lb.textContent = '⚠ Erro';
+    log('ERRO FATAL: ' + err.message, 'le');
+    console.error(err);
+  } finally {
+    btn.disabled = false; btn.textContent = '⟳ Atualizar';
+  }
+}
+
+function kwMatch(name) {
+  const n = name.toLowerCase();
+  if (n.includes('arena'))     return 'arena';
+  if (n.includes('sesi'))      return 'sesi';
+  if (n.includes('fiesc'))     return 'fiesc';
+  if (n.includes('audaces'))   return 'audaces';
+  if (n.includes('inpetu'))    return 'inpetu';
+  if (n.includes('felisbino')) return 'felisbino';
+  if (n.includes('quiosque'))  return 'quiosque';
+  if (n.includes('praça dos sonhos')||n.includes('praca dos sonhos')) return 'praca-sonhos';
+  if (n.includes('for you'))   return 'for-you';
+  if (n.includes('vidal'))     return 'vidal-ramos';
+  if (n.includes('d/verse')||n.includes('dverse'))   return 'dverse';
+  if (n.includes('d/pulse')||n.includes('dpulse'))   return 'dpulse';
+  if (n.includes('d/season')||n.includes('dseason')) return 'dseason';
+  if (n.includes('pericles')||n.includes('péricles')) return 'parque-pericles';
+  if (n.includes('direcional')) return 'direcional';
+  if (n.includes('nube'))      return 'nube';
+  if (n.includes('hsvp'))      return 'hsvp';
+  if (n.includes('aria')||n.includes('sublime'))     return 'aria-sublime';
+  if (n.includes('wert'))      return 'wert';
+  if (n.includes('sicoob'))    return 'sicoob';
+  if (n.includes('unio'))      return 'unio-view';
+  if (n.includes('dimas season')||n.includes('season show')) return 'dimas-season-show';
+  if (n.includes('dimas'))     return 'dimas-sense';
+  if (n.includes('colegio')||n.includes('colégio'))  return 'colegio-cat';
+  if (n.match(/\bev\b/)||n.includes('viabilidade'))  return 'viabilidade';
+  if (n.includes('reunião')||n.includes('reuniao')||n.includes('weekly')) return 'reunioes';
+  if (n.includes('bench'))                           return 'benches';
+  if (n.includes('okr')||n.includes('meta'))         return 'metas';
+  if (n.includes('pulso'))                           return 'pulsos';
+  if (n.includes('orçamento')||n.includes('orcamento')) return 'orcamentos';
+  return 'ativ-pontuais';
+}
+
+// ────────────────────────────────────────────────────────
+// RENDER RAW TABLE
+// ────────────────────────────────────────────────────────
+function renderRawTable() {
+  const pl = {}; cfg.projects.forEach(p => pl[p.key] = p.name);
+  document.getElementById('rsum').style.display = 'block';
+  document.getElementById('rsum').textContent = `${rawRows.length} entradas importadas de ${[...new Set(rawRows.map(r=>r.uid))].length} pessoas.`;
+  document.getElementById('rawB').innerHTML = rawRows.slice(0,300).map(r => {
+    const dt  = r.startTs ? new Date(+r.startTs).toLocaleDateString('pt-BR') : '?';
+    const h   = (r.durationMs/3600000).toFixed(1)+'h';
+    const col = memberColor(r.uid);
+    const pn  = pl[r.projKey] || r.projKey;
+    return `<tr>
+      <td><span class="chip" style="background:${col}22;color:${col}">${r.name.split(' ')[0]}</span></td>
+      <td>${dt}</td><td style="font-weight:600">${h}</td>
+      <td style="color:var(--mu);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.taskName}">${r.taskName}</td>
+      <td><span class="chip" style="background:${r.projKey==='interno'?'#f0efed':'#e8f4ff'};color:${r.projKey==='interno'?'var(--mu)':'#1D4ED8'}">${pn}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ────────────────────────────────────────────────────────
+// RENDER DASHBOARD
+// ────────────────────────────────────────────────────────
+function renderAll(c) { renderDash(c); renderPessoas(c); }
+
+function renderDash(c) {
+  if (!c) return;
+  const {data} = c;
+  const pH = k => Object.values(data[k]||{}).reduce((s,v)=>s+v,0)/3600000;
+  const pC = k => { let t=0; for(const[uid,ms]of Object.entries(data[k]||{})) t+=(ms/3600000)*(cfg.rates[uid]||0); return t; };
+
+  const active = cfg.projects.filter(p => pH(p.key)>0 || p.budgetH>0);
+  const shown  = active.slice();
+  const totH = active.reduce((s,p)=>s+pH(p.key),0);
+  const totBH= active.reduce((s,p)=>s+(p.budgetH||0),0);
+  const totC = active.reduce((s,p)=>s+pC(p.key),0);
+  const totBC= active.reduce((s,p)=>s+(p.budgetCost||0),0);
+  const nAct = active.filter(p=>pH(p.key)>0).length;
+  const nMem = MEMBERS.filter(m=>Object.values(data).some(pm=>pm[m.id]>0)).length;
+
+  document.getElementById('kr').innerHTML = `
+    <div class="kpi"><div class="kl">Horas Totais</div><div class="kv">${fmt(totH)}h</div><div class="ks">de ${fmt(totBH)}h orçadas</div>
+      <div class="pill ${totBH>0&&totH/totBH<.8?'pok':totH/totBH<1?'pwa':'pda'}">${fmtP(totBH>0?totH/totBH*100:0)}</div></div>
+    <div class="kpi"><div class="kl">Custo Real</div><div class="kv" style="font-size:17px">${fmtR(totC)}</div><div class="ks">de ${fmtR(totBC)}</div>
+      <div class="pill ${totBC>0&&totC/totBC<.8?'pok':totC/totBC<1?'pwa':'pda'}">${fmtP(totBC>0?totC/totBC*100:0)}</div></div>
+    <div class="kpi"><div class="kl">Projetos Ativos</div><div class="kv">${nAct}</div><div class="ks">com horas registradas</div></div>
+    <div class="kpi"><div class="kl">Pessoas</div><div class="kv">${nMem}</div><div class="ks">de ${MEMBERS.length} membros</div></div>
+    <div class="kpi"><div class="kl">Período</div><div class="kv" style="font-size:14px">${c.period?.start}</div><div class="ks">até ${c.period?.end}</div></div>`;
+
+  const lbl = shown.map(p=>p.name);
+  mk('cHP','bar',{labels:lbl,datasets:[
+    {label:'Reais',data:shown.map(p=>+pH(p.key).toFixed(1)),backgroundColor:'#4361EE',borderRadius:3},
+    {label:'Orçadas',data:shown.map(p=>p.budgetH||0),backgroundColor:'#E2E0DC',borderRadius:3}
+  ]},{indexAxis:'y',scales:{x:{title:{display:true,text:'Horas'}}}});
+
+  mk('cPP','bar',{labels:lbl,datasets:MEMBERS.map(m=>({
+    label:m.name.split(' ')[0],
+    data:shown.map(p=>+((data[p.key]?.[m.id]||0)/3600000).toFixed(1)),
+    backgroundColor:m.color+'BB',borderRadius:3
+  }))},{indexAxis:'y',plugins:{legend:{position:'bottom',labels:{boxWidth:9,font:{size:10}}}},scales:{x:{stacked:true},y:{stacked:true}}});
+
+  mk('cCu','bar',{labels:lbl,datasets:[
+    {label:'Real (R$)',data:shown.map(p=>+pC(p.key).toFixed(0)),backgroundColor:'#C85F3A',borderRadius:3},
+    {label:'Orçado (R$)',data:shown.map(p=>p.budgetCost||0),backgroundColor:'#E2E0DC',borderRadius:3}
+  ]},{indexAxis:'y',plugins:{tooltip:{callbacks:{label:c=>' '+fmtR(c.raw)}}},scales:{x:{title:{display:true,text:'R$'}}}});
+
+  mk('cDi','doughnut',{
+    labels:MEMBERS.map(m=>m.name.split(' ')[0]),
+    datasets:[{data:MEMBERS.map(m=>+((Object.values(data).reduce((s,pm)=>s+(pm[m.id]||0),0))/3600000).toFixed(1)),backgroundColor:MEMBERS.map(m=>m.color+'CC'),borderWidth:2,borderColor:'#fff'}]
+  },{plugins:{legend:{position:'bottom',labels:{boxWidth:9,font:{size:10}}}}});
+
+  const tb = document.getElementById('ptb'); tb.innerHTML='';
+  for (const p of shown) {
+    const h=pH(p.key),bh=p.budgetH||0,c2=pC(p.key),bc=p.budgetCost||0;
+    const ph=bh>0?h/bh*100:0, pc2=bc>0?c2/bc*100:0;
+    const chips=MEMBERS.filter(m=>(data[p.key]?.[m.id]||0)>0)
+      .map(m=>`<span class="chip" style="background:${m.color}22;color:${m.color}">${m.name.split(' ')[0]} ${fmt((data[p.key][m.id]||0)/3600000)}h</span>`).join('');
+    tb.innerHTML+=`<tr>
+      <td><strong>${p.name}</strong></td>
+      <td class="num">${fmt(h)}h</td><td class="num">${fmt(bh)}h</td>
+      <td><div style="display:flex;align-items:center;gap:5px"><div class="pb"><div class="pf ${ph<80?'fo':ph<100?'fw':'fd'}" style="width:${Math.min(ph,100)}%"></div></div><span class="num" style="font-size:11px">${fmtP(ph)}</span></div></td>
+      <td class="num">${fmtR(c2)}</td><td class="num">${fmtR(bc)}</td>
+      <td><div style="display:flex;align-items:center;gap:5px"><div class="pb"><div class="pf ${pc2<80?'fo':pc2<100?'fw':'fd'}" style="width:${Math.min(pc2,100)}%"></div></div><span class="num" style="font-size:11px">${fmtP(pc2)}</span></div></td>
+      <td><div class="chips">${chips||'<span style="color:var(--mu);font-size:12px">—</span>'}</div></td>
+    </tr>`;
+  }
+}
+
+function renderPessoas(c) {
+  const cont = document.getElementById('pcards'); cont.innerHTML='';
+  if (!c) return;
+  const {data} = c;
+  const pl = {}; cfg.projects.forEach(p => pl[p.key] = p.name);
+  for (const m of MEMBERS) {
+    const totMs = Object.values(data).reduce((s,pm)=>s+(pm[m.id]||0),0);
+    const totH  = totMs/3600000;
+    const totC  = totH*(cfg.rates[m.id]||0);
+    const prows = cfg.projects.filter(p=>(data[p.key]?.[m.id]||0)>0)
+      .sort((a,b)=>(data[b.key]?.[m.id]||0)-(data[a.key]?.[m.id]||0))
+      .map(p => {
+        const h=(data[p.key][m.id]||0)/3600000, cost=h*(cfg.rates[m.id]||0);
+        const bh=p.budgetH||0, pct=bh>0?h/bh*100:0;
+        return `<tr><td>${pl[p.key]||p.key}</td><td>${fmt(h)}h</td><td>${fmt(bh)}h</td>
+          <td><div style="display:flex;align-items:center;gap:5px"><div class="pb" style="min-width:50px"><div class="pf ${pct<80?'fo':pct<100?'fw':'fd'}" style="width:${Math.min(pct,100)}%"></div></div><span style="font-size:11px">${fmtP(pct)}</span></div></td>
+          <td>${fmtR(cost)}</td></tr>`;
+      }).join('');
+    const card = document.createElement('div');
+    card.className='cc'; card.style.marginBottom='12px';
+    card.innerHTML=`<div style="display:flex;align-items:center;gap:11px;margin-bottom:12px">
+      <div style="width:32px;height:32px;border-radius:50%;background:${m.color};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px">${m.name[0]}</div>
+      <div><div style="font-weight:700;font-size:15px">${m.name}</div>
+      <div style="font-size:12px;color:var(--mu)">${fmt(totH)}h &middot; ${fmtR(totC)} &middot; ${fmtR(cfg.rates[m.id]||0)}/h</div></div></div>
+      ${prows?`<table class="pdt"><thead><tr><th>Projeto</th><th>Horas</th><th>Orç.</th><th>%</th><th>Custo</th></tr></thead>
+        <tbody>${prows}</tbody>
+        <tfoot><tr><td>TOTAL</td><td>${fmt(totH)}h</td><td>—</td><td>—</td><td>${fmtR(totC)}</td></tr></tfoot></table>`
+      :'<div style="color:var(--mu);font-size:13px">Nenhuma hora no período.</div>'}`;
+    cont.appendChild(card);
+  }
+}
+
+// ────────────────────────────────────────────────────────
+// CHARTS
+// ────────────────────────────────────────────────────────
+function mk(id,type,data,extra){
+  if(charts[id])charts[id].destroy();
+  charts[id]=new Chart(document.getElementById(id).getContext('2d'),{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,font:{size:10}}}},...extra}});
+}
+
+// ────────────────────────────────────────────────────────
+// CONFIG UI
+// ────────────────────────────────────────────────────────
+function renderPRows(){const c=document.getElementById('prows');c.innerHTML='';for(const p of cfg.projects)c.appendChild(mkPR(p));}
+function mkPR(p){const d=document.createElement('div');d.className='pr';d.dataset.key=p.key;d.innerHTML=`
+  <input class="pn fi" type="text" value="${p.name.replace(/"/g,'&quot;')}" placeholder="Nome">
+  <input class="pk fi" type="text" value="${p.key}" placeholder="chave" style="font-family:monospace;font-size:12px">
+  <input class="pbh fi" type="number" value="${p.budgetH}" min="0">
+  <input class="pbc fi" type="number" value="${p.budgetCost}" min="0">
+  <button class="bitn" onclick="this.closest('.pr').remove()">✕</button>`;return d;}
+function addPRow(){document.getElementById('prows').appendChild(mkPR({key:'novo-'+Date.now(),name:'',budgetH:0,budgetCost:0}));}
+function readPRows(){return Array.from(document.querySelectorAll('.pr[data-key]')).map(r=>({key:r.querySelector('.pk').value.trim(),name:r.querySelector('.pn').value.trim(),budgetH:+r.querySelector('.pbh').value||0,budgetCost:+r.querySelector('.pbc').value||0})).filter(p=>p.key&&p.name);}
+
+function renderTRows(){const c=document.getElementById('trows');c.innerHTML='';for(const m of MEMBERS){const rate=cfg.rates[m.id]||0;const d=document.createElement('div');d.className='tr2';d.innerHTML=`
+  <div><span class="chip" style="background:${m.color}22;color:${m.color}">${m.name}</span></div>
+  <div><div class="setup-label" style="font-size:10px;margin-bottom:4px">R$/hora</div><input type="number" data-uid="${m.id}" value="${rate}" min="0" class="ri fi"></div>
+  <div id="rp${m.id}" style="font-size:12px;color:var(--mu);padding-top:18px">160h/mês ≈ ${fmtR(rate*160)}</div>`;c.appendChild(d);}}
+function readTRows(){const r={};document.querySelectorAll('.ri').forEach(i=>r[i.dataset.uid]=+i.value||0);return r;}
+document.addEventListener('change',e=>{if(e.target.classList.contains('ri')){const v=+e.target.value||0;const el=document.getElementById('rp'+e.target.dataset.uid);if(el)el.textContent='160h/mês ≈ '+fmtR(v*160);}});
+
+function saveCfg(){
+  cfg.projects=readPRows(); cfg.rates=readTRows();
+  localStorage.setItem('co_cfg4',JSON.stringify(cfg));
+  const cache=(() => {try{const s=localStorage.getItem('co_cache4');if(s)return JSON.parse(s);}catch(e){}return null;})();
+  if(cache) renderAll(cache);
+  toast('Salvo!');
+}
+
+// ────────────────────────────────────────────────────────
+// UTILS
+// ────────────────────────────────────────────────────────
+function sw(name){
+  const names=['dash','pessoas','brutos','proj','equipe','config'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('act',names[i]===name));
+  document.querySelectorAll('.tc').forEach(c=>c.classList.remove('act'));
+  document.getElementById('tab-'+name).classList.add('act');
+}
+function toggleLog(){document.getElementById('logEl').classList.toggle('on');}
+function log(msg,cls=''){const el=document.getElementById('logEl');const d=document.createElement('div');d.className='ln'+(cls?' '+cls:'');d.textContent=new Date().toLocaleTimeString('pt-BR')+' › '+msg;el.appendChild(d);el.scrollTop=el.scrollHeight;}
+function memberColor(uid){const m=MEMBERS.find(m=>m.id===String(uid));return m?m.color:'#888';}
+function fmt(h){return h%1===0?h.toFixed(0):h.toFixed(1);}
+function fmtP(p){return p.toFixed(0)+'%';}
+function fmtR(v){return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});}
+function toast(msg){const t=document.createElement('div');t.style.cssText='position:fixed;bottom:16px;right:16px;background:#1A1917;color:#fff;padding:8px 15px;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.3)';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2000);}
+</script>
+</body>
+</html>
